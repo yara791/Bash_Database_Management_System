@@ -1,0 +1,30 @@
+#! /usr/bin/bash
+
+echo  =================================================
+echo   "              Bash DBMS System                "
+echo  =================================================
+
+PS3="Enter Your Choice: "
+
+select choice in Register Login Exit
+do
+
+	case $choice in 
+	"Exit")
+		break
+		;;
+	"Register")
+		. ./register.txt
+		register_user
+		;;
+	"Login")
+		echo success
+		;;
+	*)
+		echo Unknown
+		;;
+	esac
+done	
+
+
+				
