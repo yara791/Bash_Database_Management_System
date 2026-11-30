@@ -1,0 +1,25 @@
+#! /usr/bin/bash
+
+echo  =================================================
+echo   "              Login Form               "
+echo  =================================================
+
+function login_user(){
+	echo Enter Your name: 
+		read -r username
+	echo Enter Your Password:
+		read -s password
+		
+	if grep -qxF "$username $password" passwords.txt 
+	then
+		echo Login Successfully
+		mkdir -p "users/$username/databases"	
+		cd "users/$username/databases"
+		
+	else
+		echo Invalid username or password!
+	fi			
+
+}
+
+

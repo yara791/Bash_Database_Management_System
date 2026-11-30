@@ -1,25 +1,31 @@
 #! /usr/bin/bash
 
+echo  =================================================
+echo   "              Registeration Form                "
+echo  =================================================
+
 function register_user(){
 	echo Enter Your name: 
 		read -r username
-	if [[ -d "users/$username/" ]]
-	then 
-		echo Username already exist
-		return 1
-	else
-		mkdir  "users/$username"				  		
-		echo Enter Your Password:
-			read -s password
-		echo Confirm Password: 
-			read  -s confirmed_password
+		
+	echo Enter Your Password:
+		read -s password	
+		
+	echo Confirm Password: 
+		read  -s confirmed_password					  		
 
 		if [[ $password == $confirmed_password ]]
-		then 
-			echo "$username $password" >> passwords.txt
-			echo registerd successfully!
+		then
+			if [[ -d "users/$username/" ]]
+			then 
+				echo Username already exist
+				return 1
+			else
+				mkdir  "users/$username"
+				echo "$username $password" >> passwords.txt
+				echo Registerd successfully!
+			fi	
 		else
 			echo Passwords do not Match!
 		fi
-	fi		
 }

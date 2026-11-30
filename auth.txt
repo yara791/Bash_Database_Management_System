@@ -4,9 +4,11 @@ echo  =================================================
 echo   "              Bash DBMS System                "
 echo  =================================================
 
+project_dir=$(pwd)
+
 PS3="Enter Your Choice: "
 
-select choice in Register Login Exit
+select choice in Register Login Delete_Account Exit
 do
 
 	case $choice in 
@@ -18,8 +20,13 @@ do
 		register_user
 		;;
 	"Login")
-		echo success
+		. ./login.txt
+		login_user
 		;;
+	"Delete_Account")
+		. "$project_dir/Del_Acc.txt"
+		delete_user
+		;;	
 	*)
 		echo Unknown
 		;;

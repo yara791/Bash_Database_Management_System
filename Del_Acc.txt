@@ -1,0 +1,33 @@
+#! /usr/bin/bash
+shopt -s extglob
+
+echo  =================================================
+echo   "              Delete Account              "
+echo  =================================================
+
+function delete_user(){
+cd "$project_dir"
+	echo Enter Your name: 
+		read -r username
+	echo Enter Your Password:
+		read -s password
+		
+	if grep -qxF "$username $password" passwords.txt 
+	then
+		echo "Are you sure you want to delete your account(yes|no)?"
+		read -r answer
+		if [[ $answer == 'yes' ]]
+		then
+			sed -i "/^$username $password$/d" passwords.txt
+			rm -r "users/$username"
+			echo Account deleted successfully!
+		elif [[ $answer == 'no' ]]
+		then 
+			echo Account deletion canceled!
+		else
+			echo Invalid choice!	
+		fi			
+	else
+		echo Not Found!
+	fi	
+}
