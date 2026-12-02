@@ -1,7 +1,4 @@
 #! /usr/bin/bash
-
-
-
 function connect_db(){
 clear 
 echo  ====================================================================
@@ -21,6 +18,8 @@ echo  ====================================================================
 		cd "$project_dir/users/$username/databases/$desired_db"
 		echo "Connected Successfully! to "
 		pwd
+		clear
+		. "$project_dir/table_menu.txt"
 	else
 		echo "No databases found!"
 	fi

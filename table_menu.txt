@@ -1,0 +1,145 @@
+#! /usr/bin/bash
+while true
+do
+echo  ====================================================================
+echo   "                       Table Menu                "               
+echo  ====================================================================
+
+
+PS3="Enter Your Choice: "
+
+select choice in Create_Table List_Tables Drop_Table Insert_Into_Table Select_From_Table Delete_From_Table Update_Table Exit_from_Table_Menu
+do
+	case $choice in 
+	"Exit_from_Table_Menu")
+		clear
+	echo "Done!"
+	break 2
+		;;
+	"Create_Table")
+	clear
+		while true
+		do
+		echo "Press Enter to return to table menu "
+		read -r answer
+		if [[ -z "$answer" ]]
+		then 
+			break
+			
+		else 
+		echo "Press Enter only!"
+		fi
+		done
+		clear
+		break
+		;;
+	"List_Table")
+	clear
+		while true
+		do
+		echo "Press Enter to return to table menu "
+		read -r answer
+		if [[ -z "$answer" ]]
+		then 
+			break
+			
+		else 
+		echo "Press Enter only!"
+		fi
+		done
+		clear
+		break
+		
+		;;
+	"Drop_Table")
+	clear
+		while true
+		do
+		echo "Press Enter to return to table menu "
+		read -r answer
+		if [[ -z "$answer" ]]
+		then 
+			break
+			
+		else 
+		echo "Press Enter only!"
+		fi
+		done
+		clear
+		break
+		;;	
+	"Insert_Into_Table")
+	clear
+		while true
+		do
+		echo "Press Enter to return to table menu "
+		read -r answer
+		if [[ -z "$answer" ]]
+		then 
+			break
+			
+		else 
+		echo "Press Enter only!"
+		fi
+		done
+		clear
+		break
+		;;	
+		
+	"Select_From_Table")
+	clear
+		while true
+		do
+		echo "Press Enter to return to table menu "
+		read -r answer
+		if [[ -z "$answer" ]]
+		then 
+			break
+			
+		else 
+		echo "Press Enter only!"
+		fi
+		done
+		clear
+		break
+		;;	
+	"Delete_From_Table")
+	clear
+		while true
+		do
+		echo "Press Enter to return to table menu "
+		read -r answer
+		if [[ -z "$answer" ]]
+		then 
+			break
+			
+		else 
+		echo "Press Enter only!"
+		fi
+		done
+		clear
+		break
+		;;	
+	"Update_Table ")
+	clear
+		while true
+		do
+		echo "Press Enter to return to table menu "
+		read -r answer
+		if [[ -z "$answer" ]]
+		then 
+			break
+			
+		else 
+		echo "Press Enter only!"
+		fi
+		done
+		clear
+		break
+		;;				
+	*)
+		echo Unknown
+		;;
+	esac
+done
+done
