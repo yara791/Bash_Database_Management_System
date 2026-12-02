@@ -1,0 +1,28 @@
+#! /usr/bin/bash
+
+echo  ====================================================================
+echo   "             Connect Database                "               
+echo  ====================================================================
+
+function connect_db(){
+    if [[ -d "$project_dir/users/$username/databases" ]]
+	then
+		echo "Enter desired database: "
+		read -r desired_db
+		if [[ -z "$desired_db" ]]
+		then 
+			echo "Database name can't be empty!"
+			return 1
+		fi	
+	if [[ -d "$project_dir/users/$username/databases/$desired_db" ]]
+	then
+		cd "$project_dir/users/$username/databases/$desired_db"
+		echo "Connected Successfully! to "
+		pwd
+	else
+		echo "No databases found!"
+	fi
+    else
+		echo "Error,Database folder doesn't exist!"
+	fi		
+}

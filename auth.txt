@@ -8,11 +8,11 @@ project_dir=$(pwd)
 
 PS3="Enter Your Choice: "
 
-select choice in Register Login Delete_Account Exit
+select choice in Register Login Delete_Account Exit_from_DBMS
 do
 
 	case $choice in 
-	"Exit")
+	"Exit_from_DBMS")
 		break
 		;;
 	"Register")

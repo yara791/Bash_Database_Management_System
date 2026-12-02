@@ -1,0 +1,27 @@
+#! /usr/bin/bash
+
+echo  ====================================================================
+echo   "              Create Database                "               
+echo  ====================================================================
+
+function create_db(){
+	if [[ -d "$project_dir/users/$username/databases" ]]
+	then
+		echo Enter Database Name:
+		read -r db_name
+		if [[ -z "$db_name" ]]
+		then 
+			echo "Database name can't be empty!"
+			return 1
+		fi	
+		if [[ -d "$project_dir/users/$username/databases/$db_name" ]]
+		then
+			echo "Database already exists!"
+			return 1
+		fi		
+		mkdir  "$db_name"
+		cd "$db_name"
+	else
+		echo "Error,Database folder doesn't exist!"
+	fi		
+}

@@ -1,0 +1,19 @@
+#! /usr/bin/bash
+
+echo  ====================================================================
+echo   "              Your Databases                "               
+echo  ====================================================================
+
+function list_db(){
+    if [[ -d "$project_dir/users/$username/databases" ]]
+	then
+	if [[ "$(ls "$project_dir/users/$username/databases")" ]]
+	then
+		ls "$project_dir/users/$username/databases"
+	else
+		echo "No databases found!"
+	fi
+    else
+		echo "Error,Database folder doesn't exist!"
+	fi		
+}

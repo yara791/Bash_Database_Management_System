@@ -1,0 +1,37 @@
+#! /usr/bin/bash
+
+echo  ====================================================================
+echo   "              Welcome $username, DBMS Menu                "               
+echo  ====================================================================
+
+
+PS3="Enter Your Choice: "
+
+select choice in Create_DB List_DB Connect_to_DB Drop_DB  Exit_from_Main_Menu
+do
+
+	case $choice in 
+	"Exit_from_Main_Menu")
+		break
+		;;
+	"Create_DB")
+		. "$project_dir/create_db.txt"
+		create_db
+		;;
+	"List_DB")
+		. "$project_dir/list_db.txt"
+		list_db
+		;;
+	"Connect_to_DB")
+		. "$project_dir/connect_db.txt"
+		connect_db
+		;;	
+	"Drop_DB")
+		. "$project_dir/drop_db.txt"
+		drop_db
+		;;	
+	*)
+		echo Unknown
+		;;
+	esac
+done

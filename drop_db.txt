@@ -1,0 +1,37 @@
+#! /usr/bin/bash
+
+echo  ====================================================================
+echo   "                  Drop Database                "               
+echo  ====================================================================
+
+function drop_db(){
+    if [[ -d "$project_dir/users/$username/databases" ]]
+	then
+		echo "Enter database name you want drop: "
+		read -r dropped_db
+		if [[ -z "$dropped_db" ]]
+		then 
+			echo "Database name can't be empty!"
+			return 1
+		fi	
+	if [[ -d "$project_dir/users/$username/databases/$dropped_db" ]]
+	then
+		echo "Are you sure you want to drop database $dropped_db(yes|no)?"
+			read -r answer
+			if [[ $answer == 'yes' ]]
+			then
+				rm -rf "$project_dir/users/$username/databases/$dropped_db"
+				echo "Dropped Successfully! "
+			elif [[ $answer == 'no' ]]
+			then 
+				echo Database drop canceled!
+			else
+				echo Invalid choice!	
+			fi				
+	else
+		echo "No databases found!"
+	fi
+    else
+		echo "Error,Database folder doesn't exist!"
+	fi		
+}
