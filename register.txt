@@ -1,30 +1,34 @@
 #! /usr/bin/bash
 
+function register_user(){
+clear 
+
 echo  =================================================
 echo   "              Registeration Form                "
 echo  =================================================
 
-function register_user(){
+
 	echo Enter Your name: 
 		read -r username
 	if [[ -z "$username" ]]
 		then 
 			echo "Username can't be empty!"
 			return 1	
-		
+			fi
 	echo Enter Your Password:
 		read -s password
 	if [[ -z "$password" ]]
 		then 
 			echo "Password can't be empty!"
-			return 1		
-		
+			return 1
+	fi				
 	echo Confirm Password: 
 		read  -s confirmed_password
 	if [[ -z "$confirmed_password" ]]
 		then 
 			echo "Can't be empty!"
-			return 1					  		
+			return 1
+	fi							  		
 
 		if [[ $password == $confirmed_password ]]
 		then
@@ -38,6 +42,6 @@ function register_user(){
 				echo Registerd successfully!
 			fi	
 		else
-			echo Passwords do not Match!
+			echo "Passwords do not Match!"
 		fi
 }

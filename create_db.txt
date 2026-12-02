@@ -1,10 +1,12 @@
 #! /usr/bin/bash
 
+
+function create_db(){
+clear
 echo  ====================================================================
 echo   "              Create Database                "               
 echo  ====================================================================
 
-function create_db(){
 	if [[ -d "$project_dir/users/$username/databases" ]]
 	then
 		echo Enter Database Name:

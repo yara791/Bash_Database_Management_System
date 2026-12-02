@@ -1,10 +1,12 @@
 #! /usr/bin/bash
 
+
+
+function drop_db(){
+clear
 echo  ====================================================================
 echo   "                  Drop Database                "               
 echo  ====================================================================
-
-function drop_db(){
     if [[ -d "$project_dir/users/$username/databases" ]]
 	then
 		echo "Enter database name you want drop: "

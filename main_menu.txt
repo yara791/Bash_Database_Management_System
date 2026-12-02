@@ -1,5 +1,6 @@
 #! /usr/bin/bash
-
+while true
+do
 echo  ====================================================================
 echo   "              Welcome $username, DBMS Menu                "               
 echo  ====================================================================
@@ -12,26 +13,90 @@ do
 
 	case $choice in 
 	"Exit_from_Main_Menu")
-		break
+		clear
+	echo "Done!"
+	break 2
 		;;
 	"Create_DB")
+	clear
 		. "$project_dir/create_db.txt"
 		create_db
+		while true
+		do
+		echo "Press Enter to return to main menu "
+		read -r answer
+		if [[ -z "$answer" ]]
+		then 
+			break
+			
+		else 
+		echo "Press Enter only!"
+		fi
+		done
+		clear
+		break
 		;;
 	"List_DB")
+	clear
 		. "$project_dir/list_db.txt"
 		list_db
+		while true
+		do
+		echo "Press Enter to return to main menu "
+		read -r answer
+		if [[ -z "$answer" ]]
+		then 
+			break
+			
+		else 
+		echo "Press Enter only!"
+		fi
+		done
+		clear
+		break
+		
 		;;
 	"Connect_to_DB")
+	clear
 		. "$project_dir/connect_db.txt"
 		connect_db
+		while true
+		do
+		echo "Press Enter to return to main menu "
+		read -r answer
+		if [[ -z "$answer" ]]
+		then 
+			break
+			
+		else 
+		echo "Press Enter only!"
+		fi
+		done
+		clear
+		break
 		;;	
 	"Drop_DB")
+	clear
 		. "$project_dir/drop_db.txt"
 		drop_db
+		while true
+		do
+		echo "Press Enter to return to main menu "
+		read -r answer
+		if [[ -z "$answer" ]]
+		then 
+			break
+			
+		else 
+		echo "Press Enter only!"
+		fi
+		done
+		clear
+		break
 		;;	
 	*)
 		echo Unknown
 		;;
 	esac
+done
 done

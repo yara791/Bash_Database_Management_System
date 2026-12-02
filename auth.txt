@@ -1,11 +1,10 @@
 #! /usr/bin/bash
-
+project_dir=$(pwd)
+while true
+do
 echo  =================================================
 echo   "              Bash DBMS System                "
 echo  =================================================
-
-project_dir=$(pwd)
-
 PS3="Enter Your Choice: "
 
 select choice in Register Login Delete_Account Exit_from_DBMS
@@ -13,25 +12,73 @@ do
 
 	case $choice in 
 	"Exit_from_DBMS")
-		break
+	clear
+	echo "Goodbye!"
+	exit 0
 		;;
 	"Register")
+		clear
 		. ./register.txt
 		register_user
+		echo
+		while true
+		do
+		echo "Press Enter to return to Authentication menu "
+		read -r answer
+		if [[ -z "$answer" ]]
+		then 
+			break
+			
+		else 
+		echo "Press Enter only!"
+		fi
+		done
+		clear
+		break
 		;;
 	"Login")
+		clear
 		. ./login.txt
 		login_user
+		while true
+		do
+		echo "Press Enter to return to Authentication menu "
+		read -r answer
+		if [[ -z "$answer" ]]
+		then 
+			break
+			
+		else 
+		echo "Press Enter only!"
+		fi
+		done
+		clear
+		break
 		;;
 	"Delete_Account")
+	clear
 		. "$project_dir/Del_Acc.txt"
 		delete_user
+		while true
+		do
+		echo "Press Enter to return to Authentication menu "
+		read -r answer
+		if [[ -z "$answer" ]]
+		then 
+			break
+			
+		else 
+		echo "Press Enter only!"
+		fi
+		done
+		clear
+		break
 		;;	
 	*)
 		echo Unknown
 		;;
 	esac
 done	
-
+done
 
 				

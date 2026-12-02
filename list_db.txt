@@ -1,10 +1,12 @@
 #! /usr/bin/bash
 
+
+
+function list_db(){
+clear
 echo  ====================================================================
 echo   "              Your Databases                "               
 echo  ====================================================================
-
-function list_db(){
     if [[ -d "$project_dir/users/$username/databases" ]]
 	then
 	if [[ "$(ls "$project_dir/users/$username/databases")" ]]
