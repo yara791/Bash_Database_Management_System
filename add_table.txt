@@ -1,0 +1,100 @@
+#! /usr/bin/bash
+shopt -s extglob
+function add_table(){
+clear 
+echo  ====================================================================
+echo   "             Add Tables                "               
+echo  ====================================================================
+     if [[ -d "$project_dir/users/$username/databases/$desired_db" ]]
+	then
+		echo "Enter table name: "
+		read -r tb_name
+		if [[ -z "$tb_name" ]]
+		then 
+			echo "Database name can't be empty!"
+			return 1	
+		fi
+		if [[ -d "$project_dir/users/$username/databases/$desired_db/$tb_name" ]]
+		then 
+			echo "Table already exist!"
+			return 1
+		fi
+		
+		mkdir $tb_name
+		cd $tb_name
+		touch data.txt meta_data.txt
+		
+		echo "Enter number of columns: "
+		read -r column_num
+		
+		declare -a columns_names
+		declare -a data_types
+		declare -a constraints
+		
+		pk=0
+		for((i=0; i<column_num;i++))
+		do
+			while true
+			do
+				read -p "Please Enter Column Name $((i+1)): " column_name
+				if [[ "$column_name" =~ ^[a-zA-Z_][a-zA-Z0-9_]*$ ]]
+				then
+					columns_names[$i]=$column_name
+					break
+				else
+					echo "Invalid Name, Try Again!"	
+					
+				fi
+			done
+			PS3="Select Data Type: "
+			select data_type in integer string
+			do
+				case $data_type in 
+				integer|string)
+					data_types[$i]=$data_type
+					break
+					;;
+				*)
+					echo "Invalid Choice!"
+				esac
+			done
+			
+			PS3="Select Constraint: "
+			select constraint in Primary_key Unique Not_Null None
+			do 
+				case $constraint in 
+				"Primary_key")
+				if ((pk == 0 ))
+				then constraints[$i]=$constraint
+				(( pk++ ))
+				break
+				else 
+				echo "Primary key already exist!"
+				fi
+				;;
+				Unique|Not_Null|None)
+				constraints[$i]=$constraint
+				break
+				;;
+				*)
+				echo "Invalid Choice"
+				esac
+				
+			done			
+		done	
+		if (( pk == 0 ))
+		then
+			echo "Table must have a primary key!"
+			cd ..
+			rm -r  $tb_name
+			echo Table Canceled!
+			return 1
+		fi	
+		for (( i=0; i<column_num; i++ ))
+		do
+			echo "${columns_names[$i]}:${data_types[$i]}:${constraints[$i]}" >> meta_data.txt
+		done	
+     else
+	echo "Error,Database folder doesn't exist!"
+	fi		
+}

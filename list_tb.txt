@@ -1,0 +1,32 @@
+#! /usr/bin/bash
+function list_tb(){
+clear
+echo  ====================================================================
+echo   "              Your Tabels               "               
+echo  ====================================================================
+    if [[ -d "$project_dir/users/$username/databases/$desired_db" ]]
+	then
+		found=0
+		for table in "$project_dir/users/$username/databases/$desired_db"/*
+		do
+			if [[ -d $table ]]
+			then
+			found=1
+			echo ----------Table Name: $(basename $table)-----------
+			if [[ -f "$table/meta_data.txt" ]]
+			then
+			cat $table/meta_data.txt
+			else
+			echo "Meta Data file doesn't exist"
+			fi
+		fi
+		done
+		
+		if (( found == 0 ))
+		then
+		echo "No tables found in this database!"	
+		fi
+    else
+		echo "Error,Database folder doesn't exist!"
+	fi		
+}

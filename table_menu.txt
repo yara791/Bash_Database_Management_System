@@ -5,7 +5,6 @@ echo  ====================================================================
 echo   "                       Table Menu                "               
 echo  ====================================================================
 
-
 PS3="Enter Your Choice: "
 
 select choice in Create_Table List_Tables Drop_Table Insert_Into_Table Select_From_Table Delete_From_Table Update_Table Exit_from_Table_Menu
@@ -18,6 +17,8 @@ do
 		;;
 	"Create_Table")
 	clear
+		. "$project_dir/add_table.txt"
+		add_table
 		while true
 		do
 		echo "Press Enter to return to table menu "
@@ -33,8 +34,10 @@ do
 		clear
 		break
 		;;
-	"List_Table")
+	"List_Tables")
 	clear
+		. "$project_dir/list_tb.txt"
+		list_tb
 		while true
 		do
 		echo "Press Enter to return to table menu "
@@ -53,6 +56,8 @@ do
 		;;
 	"Drop_Table")
 	clear
+		. "$project_dir/drop_tb.txt"
+		drop_tb
 		while true
 		do
 		echo "Press Enter to return to table menu "
@@ -120,7 +125,7 @@ do
 		clear
 		break
 		;;	
-	"Update_Table ")
+	"Update_Table")
 	clear
 		while true
 		do
