@@ -1,0 +1,221 @@
+#! /usr/bin/bash
+shopt -s extglob
+function insert_to_tb(){
+clear
+echo  ====================================================================
+echo   "              Insert Into Table               "               
+echo  ====================================================================
+    echo "Enter Table Name: "
+    read -r Name
+    if [[ -z $Name ]]
+    then
+    	echo "Table Name can't be empty!"
+    	return 1
+    fi
+    
+    if [[ -d "$project_dir/users/$username/databases/$desired_db/$Name" ]]
+    then
+    	if [[ ! -f "$project_dir/users/$username/databases/$desired_db/$Name/meta_data.txt" ]]
+    	then
+    		echo "Metadata file doesn't exist!"
+    		return 1
+    	fi
+    	if [[ ! -f "$project_dir/users/$username/databases/$desired_db/$Name/data.txt" ]]
+    	then
+    		echo "Data file doesn't exist!"
+    		return 1
+    	fi
+    	columns_names=(
+    	$(awk '
+    	BEGIN{
+    	FS = ":"
+    	count =0
+    	}
+    	{
+    	print $1
+    	count++
+    	}
+    	END{
+    	if (count == 0){
+    		exit 1
+    		}
+    	}' "$project_dir/users/$username/databases/$desired_db/$Name/meta_data.txt"
+    	))	
+    	
+    	data_types=(
+    	$(awk '
+    	BEGIN{
+    	FS = ":"
+    	count =0
+    	}
+    	{
+    	print $2
+    	count++
+    	}
+    	END{
+    	if (count == 0){
+    		exit 1
+    		}
+    	}' "$project_dir/users/$username/databases/$desired_db/$Name/meta_data.txt"
+    	))
+    	constraints=(
+    	$(awk  '
+    	BEGIN{
+    	FS = ":"
+    	count =0
+    	}
+    	{
+    	print $3
+    	count++
+    	}
+    	END{
+    	if (count == 0){
+    		exit 1
+    		}
+    	}' "$project_dir/users/$username/databases/$desired_db/$Name/meta_data.txt"
+    	))
+    	
+    	declare -a values
+    	column_num=${#columns_names[@]}
+    	pk_index=-1
+    	
+    	if (( column_num == 0 ))
+    	then 
+    		echo "Table has no columns!"
+    		return 1
+    	fi
+    	
+    	for (( i=0 ;i<column_num; i++ ))
+    	do
+    		if [[ ${constraints[$i]} == "Primary_key" ]]	
+    		then
+    			pk_index=$i
+    			break
+    		fi
+    		done
+    	if (( pk_index == -1 ))
+    	then 
+    		echo " Primary key dosen't exist "
+    		return 1
+    	fi
+    	
+    	for (( i=0; i<column_num;i++ ))
+    	do
+    	while true
+    	do
+    	
+    	read -r -p "Enter ${columns_names[$i]}:" value
+    	
+    	if (( i == pk_index )) && [[ -z $value ]]
+    	then 
+    		if [[ ${data_types[$i]} == "integer" ]]
+    		then
+    			value=$(awk -F'|' -v col="$((i+1))"  '
+    			BEGIN{
+    			max=0
+    			found=0
+    			}
+    			{
+    			if (NF >= col && $col ~/^[0-9]+$/){
+    			current = $col + 0
+    			if(!found || current > max){
+    			max = current
+    			}
+    			found=1
+    			}
+    			}
+    			END{
+    			if(found){
+    				print max+1
+    				}
+    			else {
+    				print 1
+    				}
+    			} 
+    			' "$project_dir/users/$username/databases/$desired_db/$Name/data.txt")
+    			
+    			echo "Generated ID: $value"
+    			else
+    			echo "Primary key must be integer!"
+    			continue
+    			fi
+    			fi
+    			if [[ -z $value ]] && 
+    			[[ ${constraints[$i]} == "Primary_key"  || ${constraints[$i]} == "Not_Null" ]]		
+    			then 
+    				echo "This column can't be empty!"
+    				continue
+    				fi
+    			if [[ -n $value ]]
+    			then	
+    			if [[ ${data_types[$i]} == "integer" ]]
+    			then
+    				if [[ ! $value =~ ^[0-9]+$ ]]
+    				then
+    					echo "Invalid Integer, Numbers only!"
+    					continue
+    					fi
+    				elif [[ ${data_types[$i]} == "string" ]]
+    				then
+    					if [[ ! $value =~ ^[a-zA-Z][a-zA-Z0-9]*$ ]]
+    					then 
+    						echo "Invalid String!, It must start with letter!"
+    						continue
+    						fi
+    					fi
+    				fi	
+    				if [[ $value == *"|"* ]]
+    				then 
+    					echo "You can't use | inside value!"
+    					continue
+    				fi
+    							 	 				
+    			if  [[ ${constraints[$i]} == "Primary_key"  || ${constraints[$i]} == "Unique" ]]		
+    			then 
+    			 if [[ -n $value ]]
+    			 then
+    			  if awk -F'|' -v col=$((i+1)) -v val=$value '
+    			  BEGIN{
+    			  found=0
+    			  }
+    			  {
+    			  if ($col==val)
+    			  	found=1
+    			  }
+    			  END{
+    			  if(found)
+    			  	{exit 0}
+    			  else
+    			  	{exit 1}
+    			  } ' "$project_dir/users/$username/databases/$desired_db/$Name/data.txt"	
+    			  then 
+    			  echo " Value already exists! Enter another value!"
+    			  continue
+    			  fi
+    			 fi
+    			fi
+    			if [[ -z $value ]]
+    			then 
+    			value="null"
+    			fi
+    			values[$i]=$value
+    			break
+    			done
+    			done
+    		row=""
+    		for(( i=o;i<column_num;i++ ))
+    		do
+    			if(( i>0 ))
+    			then 
+    				row+="|"
+    			fi
+    			
+    			row+=${values[$i]}
+    		done
+    		
+    	echo $row >> "$project_dir/users/$username/databases/$desired_db/$Name/data.txt"
+    	echo "Record inserted successfully!"				  
+    else
+    	echo "Error! Table doesn't exist"
+    fi
+}

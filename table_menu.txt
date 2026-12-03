@@ -75,6 +75,8 @@ do
 		;;	
 	"Insert_Into_Table")
 	clear
+		. "$project_dir/insert_to_tb.txt"
+		insert_to_tb
 		while true
 		do
 		echo "Press Enter to return to table menu "

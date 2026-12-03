@@ -24,6 +24,7 @@ echo  ====================================================================
 		cd $tb_name
 		touch data.txt meta_data.txt
 		
+		
 		echo "Enter number of columns: "
 		read -r column_num
 		
