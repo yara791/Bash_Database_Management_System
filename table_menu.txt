@@ -112,6 +112,8 @@ do
 		;;	
 	"Delete_From_Table")
 	clear
+		. "$project_dir/del_from_tb.txt"
+		del_from_tb
 		while true
 		do
 		echo "Press Enter to return to table menu "

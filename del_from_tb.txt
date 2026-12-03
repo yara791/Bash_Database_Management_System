@@ -1,0 +1,132 @@
+#! /usr/bin/bash
+shopt -s extglob
+function del_from_tb(){
+clear
+echo  ====================================================================
+echo   "              Delete From Table               "               
+echo  ====================================================================
+
+echo "Enter Table Name: "
+    read -r Name
+    if [[ -z $Name ]]
+    then
+    	echo "Table Name can't be empty!"
+    	return 1
+    fi
+if [[ -d "$project_dir/users/$username/databases/$desired_db/$Name" ]]
+    then
+    if [[ ! -f "$project_dir/users/$username/databases/$desired_db/$Name/meta_data.txt" ]]
+    	then
+    		echo "Metadata file doesn't exist!"
+    		return 1
+    	fi
+    	if [[ ! -f "$project_dir/users/$username/databases/$desired_db/$Name/data.txt" ]]
+    	then
+    		echo "Data file doesn't exist!"
+    		return 1
+    	fi 	
+    	pk_index=-1
+    	column_num=0
+    	
+    	pk_index=$(awk -F: '
+    	BEGIN{
+    	pk=0
+    	}
+    	{
+    	if ($3 == "Primary_key"){
+    		pk = NR
+    		}
+    	}
+    	END{
+    	print pk
+    	}
+    	' "$project_dir/users/$username/databases/$desired_db/$Name/meta_data.txt") 
+    	
+    	pk_type=$(awk -F: '
+    	BEGIN{
+    	type=""
+    	}
+    	{
+    	if ($3 == "Primary_key"){
+    	type = $2
+    	}
+    	}
+    	END{
+    	print type
+    	}
+    	' "$project_dir/users/$username/databases/$desired_db/$Name/meta_data.txt") 
+    	if (( pk_index == 0 ))
+    	then 
+    		echo "Primary key dosen't exist!"
+    		return1
+    	fi
+    	
+    	select choice in "Delete One Row" "Delete All Rows" "Exit"
+    	do
+    	case $choice in
+    	"Delete One Row")
+    	read -r -p "Enter Primary Key value: " pk_value
+    	if [[ -z $pk_value ]]
+    	then 
+    	echo "Primary Key can't be empty"
+    	return 1
+    	fi
+    	if [[ $pk_type == "integer" ]]
+    	then 
+    		if [[ ! $pk_value =~ ^[0-9]+$ ]]
+    		then
+    			echo "Invalid! Numbers only"
+    			return 1
+    		fi	
+    		elif [[ $pk_type == "string" ]]
+    		then 
+    		   if [[ ! $pk_value =~ ^[a-zA-Z][a-zA-Z0-9]*$ ]]
+    		then
+    			echo "Invalid! It must start with letter"
+    			return 1
+    		fi
+    	fi
+    	
+    	temp_file="$project_dir/users/$username/databases/$desired_db/$Name/temp.txt"
+    	if awk -F'|' -v col=$pk_index -v val=$pk_value '
+    	BEGIN{
+    	found =0
+    	}
+    	{
+    	if ($col == val){
+    	found = 1
+    	next
+    	}
+    	print $0
+    	}
+    	END{
+    	if (found == 0 ){
+    	exit 1}
+    	} ' "$project_dir/users/$username/databases/$desired_db/$Name/data.txt"	> "$project_dir/users/$username/databases/$desired_db/$Name/temp.txt"
+    	then 
+    	mv "$project_dir/users/$username/databases/$desired_db/$Name/temp.txt"   "$project_dir/users/$username/databases/$desired_db/$Name/data.txt"
+    	echo "Row deleted successfully!"
+    	else
+    		rm -f "$project_dir/users/$username/databases/$desired_db/$Name/temp.txt"
+    		echo "Primary Key Not Found!"
+    	fi		
+    	;;
+    	"Delete All Rows")
+    	> "$project_dir/users/$username/databases/$desired_db/$Name/data.txt" 
+    	echo "All rows deleted successfully"
+    	;;
+    	"Exit")
+		clear
+	echo "Done!"
+	break 2
+	
+    	;;
+    	*)
+    	echo Invalid Choice!
+    	esac
+    	done
+else
+    	echo "Error! Table doesn't exist"
+    	return 1
+    fi        
+}
