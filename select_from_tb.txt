@@ -1,0 +1,219 @@
+#! /usr/bin/bash
+shopt -s extglob
+function select_from_tb(){
+clear
+echo  ====================================================================
+echo   "              Select From Table               "               
+echo  ====================================================================
+    echo "Enter Table Name: "
+    read -r Name
+    if [[ -z $Name ]]
+    then
+    	echo "Table Name can't be empty!"
+    	return 1
+    fi
+    
+    if [[ -d "$project_dir/users/$username/databases/$desired_db/$Name" ]]
+    then
+    	if [[ ! -f "$project_dir/users/$username/databases/$desired_db/$Name/meta_data.txt" ]]
+    	then
+    		echo "Metadata file doesn't exist!"
+    		return 1
+    	fi
+    	if [[ ! -f "$project_dir/users/$username/databases/$desired_db/$Name/data.txt" ]]
+    	then
+    		echo "Data file doesn't exist!"
+    		return 1
+    	fi
+    	columns_names=($(awk -F: '{print $1}' "$project_dir/users/$username/databases/$desired_db/$Name/meta_data.txt"))
+    	column_num=${#columns_names[@]}
+    	if (( column_num == 0 ))
+    	then 
+    		echo "Table has no columns"
+    		return 1
+    	fi
+    	
+    	pk_index=$(awk -F: '
+    	BEGIN{
+    	pk=0
+    	}
+    	{
+    	if ($3 == "Primary_key"){
+    		pk = NR
+    		}
+    	}
+    	END{
+    	print pk
+    	}
+    	' "$project_dir/users/$username/databases/$desired_db/$Name/meta_data.txt")	
+    	
+    	
+    	pk_type=$(awk -F: '
+    	BEGIN{
+    	type=""
+    	}
+    	{
+    	if ($3 == "Primary_key"){
+    	type = $2
+    	}
+    	}
+    	END{
+    	print type
+    	}
+    	' "$project_dir/users/$username/databases/$desired_db/$Name/meta_data.txt") 
+    	if (( pk_index == 0 ))
+    	then 
+    		echo "Primary key dosen't exist!"
+    		return1
+    	fi
+    	
+    	function show_colNames(){
+    		for (( i=0; i<column_num; i++))
+    		do
+    			echo -n ${columns_names[$i]}
+    			if (( i < column_num-1 ))
+    			then 
+    				echo  -n " | "
+    			fi
+    		done
+    	echo	
+    	}
+    	
+    	PS3="Enter Your Choice: "
+    	select choice in "Select All Rows" "Select One Row By PK" "Search By Column Value" "Show Count Rows" "Exit"
+    	do 
+    	case $choice in 
+    	 	"Select All Rows")
+    	 	if [[ ! -s "$project_dir/users/$username/databases/$desired_db/$Name/data.txt" ]]
+    	 	then 
+    	 		echo "Table is empty!"
+    	 	else
+    	 		show_colNames
+    	 		cat "$project_dir/users/$username/databases/$desired_db/$Name/data.txt"
+    	 	fi
+    	 	;;
+    	 	
+    	 	"Select One Row By PK")
+    	 	if [[ ! -s "$project_dir/users/$username/databases/$desired_db/$Name/data.txt" ]]
+    	 	then 
+    	 		echo "Table is empty!"
+    	 		break
+    	 	fi
+    	 	read -r -p "Enter Primary Key value: " pk_value
+    	if [[ -z $pk_value ]]
+    	then 
+    	echo "Primary Key can't be empty"
+    	return 1
+    	fi
+    	if [[ $pk_type == "integer" ]]
+    	then 
+    		if [[ ! $pk_value =~ ^[0-9]+$ ]]
+    		then
+    			echo "Invalid! Numbers only"
+    			break
+    		fi	
+    		elif [[ $pk_type == "string" ]]
+    		then 
+    		   if [[ ! $pk_value =~ ^[a-zA-Z][a-zA-Z0-9]*$ ]]
+    		then
+    			echo "Invalid! It must start with letter"
+    			break
+    		fi
+    		fi
+    		show_colNames
+    		awk -F'|' -v col=$pk_index -v val=$pk_value '
+	    	BEGIN{
+	    	found =0
+	    	}
+	    	{
+	    	if ($col == val){
+	    	print $0
+	    	found = 1
+	    	}
+	    	}
+	    	END{
+	    	if (found == 0 ){
+	    	print "Primary Key not found!" }
+	    	} ' "$project_dir/users/$username/databases/$desired_db/$Name/data.txt"	
+    	 			;;
+    	 
+    	 "Search By Column Value" )
+	    	 if [[ ! -s "$project_dir/users/$username/databases/$desired_db/$Name/data.txt" ]]
+	    	 	then 
+	    	 		echo "Table is empty!"
+	    	 		break
+	    	 	fi
+	    	 read -r -p "Enter Column Name: " column_name
+	    	 
+	    	if [[ -z $column_name ]]
+	    	then 
+	    	echo "Column Name can't be empty"
+	    		break
+	    	fi
+	    	
+	    	search_index=$(awk -F: -v name="$column_name" '
+	    	BEGIN { col =0 }
+	    	{
+	    		if ( $1 == name ){
+	    			col = NR
+	    		}
+	    	}
+	    	END {print col} ' "$project_dir/users/$username/databases/$desired_db/$Name/meta_data.txt")
+	    	
+	    	if (( search_index == 0 ))
+	    	then
+	    		echo "Column doesn't exixt"
+	    		break
+	    	fi
+	    	
+	    	read -r -p "Enter Value: " search_value
+	    	
+	    	if [[ -z $search_value ]]
+	    	then 
+	    		echo "Search value can't be empty! Enter null to search empty values"
+	    		break
+	    	fi
+	    	show_colNames
+	    	awk -F'|' -v col=$search_index -v val=$search_value '
+	    	BEGIN{
+	    	found =0
+	    	}
+	    	{
+	    	if ($col == val){
+	    	print $0
+	    	found = 1
+	    	}
+	    	}
+	    	END{
+	    	if (found == 0 ){
+	    	print "No Matching Records!" }
+	    	} ' "$project_dir/users/$username/databases/$desired_db/$Name/data.txt"					
+    	 			;;
+    	 "Show Count Rows")
+    	 	row_count=$(awk  '
+	    	BEGIN{
+	    	count=0
+	    	}
+	    	{
+	    	count++
+	    	}
+	    	END{
+	    	print count
+	    	} ' "$project_dir/users/$username/databases/$desired_db/$Name/data.txt")
+	    	
+	    	echo "Total Rows: $row_count"
+	    	;;
+	 "Exit")
+	 clear
+	echo "Done!"
+	break 2
+	;;
+	*)
+    	echo "Invalid Choice!"
+    	esac
+    	done   										  
+    else
+    	echo "Error! Table doesn't exist"
+    	return 1
+    fi
+}

@@ -95,6 +95,8 @@ do
 		
 	"Select_From_Table")
 	clear
+	. "$project_dir/select_from_tb.txt"
+		select_from_tb
 		while true
 		do
 		echo "Press Enter to return to table menu "
