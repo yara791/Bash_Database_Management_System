@@ -14,7 +14,12 @@ echo  ====================================================================
 			echo "Database name can't be empty!"
 			return 1	
 		fi
-		if [[ -d "$project_dir/users/$username/databases/$desired_db/$tb_name" ]]
+		if [[ ! $tb_name =~ ^[a-zA-Z][a-zA-Z0-9_]*$ ]]
+		then
+			echo "Invalid Table Name!"
+			return 1
+		fi		
+		if [[ -e "$project_dir/users/$username/databases/$desired_db/$tb_name" ]]
 		then 
 			echo "Table already exist!"
 			return 1
