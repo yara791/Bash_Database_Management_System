@@ -42,7 +42,8 @@ echo  ====================================================================
     		echo "Table has no columns"
     		return 1
     	fi
-    	
+    	pk_index=0
+    	pk_type=""
     	for (( i=0; i<column_num; i++ ))
     	do
     		if [[ ${constraints[$i]} == "Primary_key" ]]
@@ -109,10 +110,10 @@ echo  ====================================================================
     	}
     	
     	PS3="Enter Your Choice: "
-    	select choice in "Upadte One Row By PK" "Exit"
+    	select choice in "Update One Row By PK" "Exit"
     	do 
     	case $choice in 
-    	 	"Upadte One Row By PK")
+    	 	"Update One Row By PK")
     	 	if [[ ! -s "$project_dir/users/$username/databases/$desired_db/$Name/data.txt" ]]
     	 	then 
     	 		echo "Table is empty!"
