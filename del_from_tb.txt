@@ -58,7 +58,7 @@ if [[ -d "$project_dir/users/$username/databases/$desired_db/$Name" ]]
     	if (( pk_index == 0 ))
     	then 
     		echo "Primary key dosen't exist!"
-    		return1
+    		return 1 
     	fi
     	
     	select choice in "Delete One Row" "Delete All Rows" "Exit"
