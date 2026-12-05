@@ -14,8 +14,12 @@ echo  ====================================================================
     
     if [[ -d "$project_dir/users/$username/databases/$desired_db/$tbName" ]]
     then
-    rm -r "$project_dir/users/$username/databases/$desired_db/$tbName"
+    if rm -r "$project_dir/users/$username/databases/$desired_db/$tbName"
+    then
     echo "Table dropped successfully!"
+    else
+    echo "Error"
+    fi
     else
     	echo "Error! Table doesn't exist"
     fi
