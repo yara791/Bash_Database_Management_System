@@ -32,14 +32,19 @@ echo  =================================================
 
 		if [[ $password == $confirmed_password ]]
 		then
-			if [[ -d "users/$username/" ]]
+			if [[ -e "users/$username/" ]]
 			then 
 				echo Username already exist
 				return 1
 			else
-				mkdir  "users/$username"
+				if mkdir  "users/$username"
+				then
 				echo "$username $password" >> passwords.txt
 				echo Registerd successfully!
+			else
+				echo Error Creating User Account
+				return 1
+			fi		
 			fi	
 		else
 			echo "Passwords do not Match!"
