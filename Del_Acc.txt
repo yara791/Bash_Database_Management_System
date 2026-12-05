@@ -11,19 +11,29 @@ echo  =================================================
 cd "$project_dir"
 	echo Enter Your name: 
 		read -r username
+	if [[ -z "$username" ]]
+		then 
+			echo "Username can't be empty!"
+			return 1	
+			fi	
 	echo Enter Your Password:
 		read -s password
+	if [[ -z "$password" ]]
+		then 
+			echo "Password can't be empty!"
+			return 1	
+			fi	
 		
 	if grep -qxF "$username $password" passwords.txt 
 	then
 		echo "Are you sure you want to delete your account(yes|no)?"
 		read -r answer
-		if [[ $answer == 'yes' ]]
+		if [[ $answer =~ ^[Yy][Ee][Ss]$ ]]
 		then
 			sed -i "/^$username $password$/d" passwords.txt
 			rm -r "users/$username"
 			echo Account deleted successfully!
-		elif [[ $answer == 'no' ]]
+		elif [[ $answer =~ [Nn][Oo]$ ]]
 		then 
 			echo Account deletion canceled!
 		else

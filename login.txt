@@ -27,8 +27,8 @@ echo  =================================================
 	if grep -qxF "$username $password" passwords.txt 
 	then
 		echo Login Successfully
-		mkdir -p "users/$username/databases"	
-		cd "users/$username/databases"
+		mkdir -p "users/$username/databases" || return 1
+		cd "users/$username/databases" || return 1
 		clear
 		. "$project_dir/main_menu.txt"
 		

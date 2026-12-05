@@ -1,5 +1,5 @@
 #! /usr/bin/bash
-
+shopt -s extglob
 function register_user(){
 clear 
 
@@ -15,6 +15,11 @@ echo  =================================================
 			echo "Username can't be empty!"
 			return 1	
 			fi
+	if [[ $username == */* || $username == "." || $username == ".." ]]
+	then 
+	echo Invalid username
+	return 1
+	fi		
 	echo Enter Your Password:
 		read -s password
 	if [[ -z "$password" ]]
