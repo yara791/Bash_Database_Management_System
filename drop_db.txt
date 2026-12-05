@@ -1,6 +1,5 @@
 #! /usr/bin/bash
-
-
+shopt -s extglob
 
 function drop_db(){
 clear
@@ -20,11 +19,16 @@ echo  ====================================================================
 	then
 		echo "Are you sure you want to drop database $dropped_db(yes|no)?"
 			read -r answer
-			if [[ $answer == 'yes' ]]
+			if [[ $answer =~ ^[Yy][Ee][Ss]$ ]]
 			then
-				rm -rf "$project_dir/users/$username/databases/$dropped_db"
+				if rm -rf "$project_dir/users/$username/databases/$dropped_db"
+				
+				then
 				echo "Dropped Successfully! "
-			elif [[ $answer == 'no' ]]
+				else
+				echo "Failed Drop Database!"
+				fi
+			elif [[ $answer =~ ^[Nn][Oo]$ ]]
 			then 
 				echo Database drop canceled!
 			else
