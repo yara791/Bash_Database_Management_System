@@ -1,28 +1,44 @@
 #! /usr/bin/bash
 
-
+shopt -s extglob
 function create_db(){
 clear
 echo  ====================================================================
 echo   "              Create Database                "               
 echo  ====================================================================
 
+
 	if [[ -d "$project_dir/users/$username/databases" ]]
 	then
+	while true
+	do
 		echo Enter Database Name:
 		read -r db_name
 		if [[ -z "$db_name" ]]
 		then 
-			echo "Database name can't be empty!"
+			echo "Operation Canceled"
 			return 1
-		fi	
-		if [[ -d "$project_dir/users/$username/databases/$db_name" ]]
+		
+		elif [[ ! $db_name =~ ^[a-zA-Z][a-zA-Z0-9_]*$ ]]
+		then
+			echo "Invalid Database Name! Try again"
+			echo "It must start with a letter"	
+				
+		elif [[ -e "$project_dir/users/$username/databases/$db_name" ]]
 		then
 			echo "Database already exists!"
+		else 
+			break
+		fi			
+		done
+		if mkdir $db_name
+		then
+			echo "Database created successfully!"
+		else
+			echo "Error creating database!"
 			return 1
 		fi		
-		mkdir  "$db_name"
-		cd "$db_name"
+
 	else
 		echo "Error,Database folder doesn't exist!"
 	fi		
