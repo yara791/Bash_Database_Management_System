@@ -203,7 +203,7 @@ echo  ====================================================================
     			done
     			done
     		row=""
-    		for(( i=o;i<column_num;i++ ))
+    		for (( i=0;i<column_num;i++ ))
     		do
     			if(( i>0 ))
     			then 
@@ -213,8 +213,13 @@ echo  ====================================================================
     			row+=${values[$i]}
     		done
     		
-    	echo $row >> "$project_dir/users/$username/databases/$desired_db/$Name/data.txt"
+    	if echo $row >> "$project_dir/users/$username/databases/$desired_db/$Name/data.txt"
+    	then
     	echo "Record inserted successfully!"				  
+    
+    	else
+    	echo "Error inserting record!"
+    	fi
     else
     	echo "Error! Table doesn't exist"
     	return 1
