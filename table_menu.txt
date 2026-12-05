@@ -133,6 +133,8 @@ do
 		;;	
 	"Update_Table")
 	clear
+	. "$project_dir/update_tb.txt"
+	update_tb
 		while true
 		do
 		echo "Press Enter to return to table menu "

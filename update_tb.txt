@@ -1,0 +1,269 @@
+#! /usr/bin/bash
+shopt -s extglob
+function update_tb(){
+clear
+echo  ====================================================================
+echo   "              Update Table               "               
+echo  ====================================================================
+    echo "Enter Table Name: "
+    read -r Name
+    if [[ -z $Name ]]
+    then
+    	echo "Table Name can't be empty!"
+    	return 1
+    fi
+    
+    if [[ -d "$project_dir/users/$username/databases/$desired_db/$Name" ]]
+    then
+    	if [[ ! -f "$project_dir/users/$username/databases/$desired_db/$Name/meta_data.txt" ]]
+    	then
+    		echo "Metadata file doesn't exist!"
+    		return 1
+    	fi
+    	if [[ ! -f "$project_dir/users/$username/databases/$desired_db/$Name/data.txt" ]]
+    	then
+    		echo "Data file doesn't exist!"
+    		return 1
+    	fi
+    	
+    	if [[ ! -s "$project_dir/users/$username/databases/$desired_db/$Name/data.txt" ]]
+    	then
+    		echo "Table is empty!"
+    		return 1
+    	fi
+    	
+    	columns_names=($(awk -F: '{print $1}' "$project_dir/users/$username/databases/$desired_db/$Name/meta_data.txt"))
+    	data_types=($(awk -F: '{print $2}' "$project_dir/users/$username/databases/$desired_db/$Name/meta_data.txt"))
+    	constraints=($(awk -F: '{print $3}' "$project_dir/users/$username/databases/$desired_db/$Name/meta_data.txt"))
+    	
+    	column_num=${#columns_names[@]}
+    	if (( column_num == 0 ))
+    	then 
+    		echo "Table has no columns"
+    		return 1
+    	fi
+    	
+    	for (( i=0; i<column_num; i++ ))
+    	do
+    		if [[ ${constraints[$i]} == "Primary_key" ]]
+    		then
+    			pk_index=$((i+1))
+    			pk_type=${data_types[$i]}
+    			break
+    		fi
+    	done		
+    	
+    	if (( pk_index == 0 ))
+    	then 
+    		echo "Primary Key dosen't exist!"
+    		return 1
+    	fi	
+    	
+    	function show_colNames(){
+    		for (( i=0; i<column_num; i++))
+    		do
+    			echo -n ${columns_names[$i]}
+    			if (( i < column_num-1 ))
+    			then 
+    				echo  -n "|"
+    			fi
+    		done
+    	echo	
+    	}
+    	function validate_newValue(){
+    	if [[ -z $new_value ]]
+    	then
+    			if [[ $update_constraint == "Primary_key"  || $update_constraint == "Not_Null" ]]		
+    			then 
+    				echo "This column can't be empty!"
+    				return 1
+    			else
+    			        new_value="null"	
+    				fi
+    	fi
+    		if [[ $new_value == *"|"* ]]
+    				then 
+    					echo "You can't use | inside value!"
+    					return 1
+    				fi
+    							
+    			if [[ $new_value != "null" ]]
+    			then	
+    			if [[ $update_type == "integer" ]]
+    			then
+    				if [[ ! $new_value =~ ^[0-9]+$ ]]
+    				then
+    					echo "Invalid Integer, Numbers only!"
+    					return 1
+    					fi
+    				elif [[ $update_type == "string" ]]
+    				then
+    					if [[ ! $new_value =~ ^[a-zA-Z][a-zA-Z0-9]*$ ]]
+    					then 
+    						echo "Invalid String!, It must start with letter!"
+    						return 1
+    						fi
+    					fi
+    				fi	
+    				return 0
+    	}
+    	
+    	PS3="Enter Your Choice: "
+    	select choice in "Upadte One Row By PK" "Exit"
+    	do 
+    	case $choice in 
+    	 	"Upadte One Row By PK")
+    	 	if [[ ! -s "$project_dir/users/$username/databases/$desired_db/$Name/data.txt" ]]
+    	 	then 
+    	 		echo "Table is empty!"
+    	 		break
+    	 	fi
+    	 	read -r -p "Enter Primary Key value: " pk_value
+    	if [[ -z $pk_value ]]
+    	then 
+    	echo "Primary Key can't be empty"
+    	break
+    	fi
+    	if [[ $pk_type == "integer" ]]
+    	then 
+    		if [[ ! $pk_value =~ ^[0-9]+$ ]]
+    		then
+    			echo "Invalid! Numbers only"
+    			break
+    		fi	
+    		elif [[ $pk_type == "string" ]]
+    		then 
+    		   if [[ ! $pk_value =~ ^[a-zA-Z][a-zA-Z0-9]*$ ]]
+    		then
+    			echo "Invalid! It must start with letter"
+    			break
+    		fi
+    		fi
+    		if ! awk -F'|' -v col=$pk_index -v val=$pk_value '
+	    	BEGIN{
+	    	found =0
+	    	}
+	    	{
+	    	if ($col == val){
+	    	found = 1
+	    	}
+	    	}
+	    	END{
+	    	if (found == 0 ){
+	    	exit 1 }
+	    	} ' "$project_dir/users/$username/databases/$desired_db/$Name/data.txt"	
+    	 	then 
+    	 		echo "Primary Key Not Found!"
+    	 		break	
+    	 		fi
+    	 		echo
+    	 		show_colNames	
+    	 	awk -F'|' -v col=$pk_index -v val=$pk_value '
+	    	{
+	    	if ($col == val){
+	    	print $0
+	    	}
+	    	} ' "$project_dir/users/$username/databases/$desired_db/$Name/data.txt"		
+    	 	
+    	 	read -r -p  "Enter Column Name to Update: " column_name
+    	 	
+    	 	if [[ -z $column_name ]]
+    	 	then 
+    	 		echo "Column Name can't be empty!"
+    	 		break
+    	 	fi
+    	 	
+    	 	update_index=0
+    	 	update_type=""
+    	 	update_constraint=""
+    	 	for (( i=0; i<column_num; i++ ))
+    	 	do
+    	 		if [[ ${columns_names[$i]} == $column_name ]]
+    	 		then
+    	 			update_index=$((i+1))
+    	 			update_type=${data_types[$i]}
+    	 			update_constraint=${constraints[$i]}
+    	 			break
+    	 		fi
+    	 	done
+    	 	
+    	 	if (( update_index == 0 ))
+    	 	then 
+    	 		echo "Value already exist!"
+    	 		break
+    	 	fi
+    	 	
+    	 	read -r -p "Enter New Value: " new_value
+    	 	
+    	 	if ! validate_newValue
+    	 	then
+    	 	break
+    	 	fi
+    	 	
+    	 	if  [[ $update_constraint == "Primary_key"  || $update_constraint == "Unique" ]]		
+    			then 
+    			 if [[ $new_value != "null" ]]
+    			 then
+    			  duplicate=$(awk -F'|' -v pk_col=$pk_index -v pk_val=$pk_value  -v col=$update_index  -v val=$new_value '
+    			  BEGIN{
+    			  found=0
+    			  }
+    			  {
+    			  if ($pk_col != pk_val && $col == val){
+    			  	found=1
+    			  	}
+    			  }
+    			  END{
+    				print found
+    			  } ' "$project_dir/users/$username/databases/$desired_db/$Name/data.txt")	
+    			  
+    			  if [[ $duplicate == "1" ]]
+    			  then
+    			  	echo "This value already exist!"
+    			  	break
+    			  fi
+    			 fi
+    			fi	
+    			
+    			if awk -F'|' -v pk_col=$pk_index -v pk_val=$pk_value  -v col=$update_index  -v val=$new_value '
+    			BEGIN{
+    			OFS="|"
+    			}
+    			{
+    			  if ($pk_col == pk_val){
+    			  	$col=val
+    			  	}
+    			  	print $0
+    			  }
+ 	 ' "$project_dir/users/$username/databases/$desired_db/$Name/data.txt" > "$project_dir/users/$username/databases/$desired_db/$Name/update_temp.txt"
+    		then
+    		if mv  "$project_dir/users/$username/databases/$desired_db/$Name/update_temp.txt"  "$project_dir/users/$username/databases/$desired_db/$Name/data.txt" 
+    		then 
+    		echo Updated Successfully!
+    		echo
+    		
+    	else
+    		rm -f "$project_dir/users/$username/databases/$desired_db/$Name/update_temp.txt"
+    		echo "Error while saving updates!"
+    		fi
+    				
+   	else
+  		 rm -f "$project_dir/users/$username/databases/$desired_db/$Name/update_temp.txt"
+    		echo "Error while updating!"
+    		fi
+    	 		
+    	;;
+	 "Exit")
+	 clear
+	echo "Done!"
+	break 2
+	;;
+	*)
+    	echo "Invalid Choice!"
+    	esac
+    	done   										  
+    else
+    	echo "Error! Table doesn't exist"
+    	return 1
+    fi
+}
