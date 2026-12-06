@@ -12,6 +12,16 @@ echo  ====================================================================
     	return 1
     fi
     
+    tbName=$(echo $tbName | tr 'A-Z' 'a-z')
+    for table in "$project_dir/users/$username/databases/$desired_db"/*
+    do
+    	if [[ $(basename $table | tr 'A-Z' 'a-z') == $tbName ]]
+    	then
+    		tbName=$(basename $table)
+    		break
+    	fi
+    done
+    
     if [[ -d "$project_dir/users/$username/databases/$desired_db/$tbName" ]]
     then
     if rm -r "$project_dir/users/$username/databases/$desired_db/$tbName"

@@ -13,6 +13,16 @@ echo  ====================================================================
     	return 1
     fi
     
+    Name=$(echo $Name | tr 'A-Z' 'a-z')
+    for table in "$project_dir/users/$username/databases/$desired_db"/*
+    do
+    	if [[ $(basename $table | tr 'A-Z' 'a-z') == $Name ]]
+    	then
+    		Name=$(basename $table)
+    		break
+    	fi
+    done
+    
     if [[ -d "$project_dir/users/$username/databases/$desired_db/$Name" ]]
     then
     	if [[ ! -f "$project_dir/users/$username/databases/$desired_db/$Name/meta_data.txt" ]]
