@@ -1,6 +1,6 @@
 #! /usr/bin/bash
-
 shopt -s extglob
+
 function create_db(){
 clear
 echo  ====================================================================
@@ -22,13 +22,21 @@ echo  ====================================================================
 		elif [[ ! $db_name =~ ^[a-zA-Z][a-zA-Z0-9_]*$ ]]
 		then
 			echo "Invalid Database Name! Try again"
-			echo "It must start with a letter"	
+			echo "It must start with a letter"
+				
 				
 		elif [[ -e "$project_dir/users/$username/databases/$db_name" ]]
 		then
 			echo "Database already exists!"
 		else 
-			break
+		lower_name=$(echo $db_name | tr 'A-Z' 'a-z')
+		case $lower_name in 
+		select|insert|update|delete|create|drop|alter|table|from|where|join|null|default|and|or|in)
+		echo "Reserved word! choose another name"
+		return 1
+		;;
+		esac
+			
 		fi			
 		done
 		if mkdir $db_name

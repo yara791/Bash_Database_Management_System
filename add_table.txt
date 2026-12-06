@@ -1,5 +1,6 @@
 #! /usr/bin/bash
 shopt -s extglob
+
 function add_table(){
 clear 
 echo  ====================================================================
@@ -11,15 +12,22 @@ echo  ====================================================================
 		read -r tb_name
 		if [[ -z "$tb_name" ]]
 		then 
-			echo "Database name can't be empty!"
+			echo "Table name can't be empty!"
 			return 1	
 		fi
 		if [[ ! $tb_name =~ ^[a-zA-Z][a-zA-Z0-9_]*$ ]]
 		then
 			echo "Invalid Table Name!"
 			return 1
-		fi		
-		if [[ -e "$project_dir/users/$username/databases/$desired_db/$tb_name" ]]
+		fi	
+		lower_name=$(echo $tb_name | tr 'A-Z' 'a-z')
+		case $lower_name in 
+		select|insert|update|delete|create|drop|alter|table|from|where|join|null|default)
+		echo "Reserved word! choose another name"
+		return 1
+		;;
+		esac	
+		if  ls "$project_dir/users/$username/databases/$desired_db" | grep -iqx $tb_name 
 		then 
 			echo "Table already exist!"
 			return 1
