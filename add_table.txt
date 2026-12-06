@@ -53,6 +53,20 @@ echo  ====================================================================
 				read -p "Please Enter Column Name $((i+1)): " column_name
 				if [[ "$column_name" =~ ^[a-zA-Z_][a-zA-Z0-9_]*$ ]]
 				then
+					found=0
+					for ((j=0;j<i;j++))
+					do
+					if [[ $(echo ${columns_names[$j]} | tr 'A-Z' 'a-z') == $(echo $column_name | tr 'A-Z' 'a-z') ]]
+					then 
+					found=1
+					break
+				fi
+				done
+				if (( found == 1 ))
+				then 
+					echo "Column name already exist!"
+					continue
+				fi		
 					columns_names[$i]=$column_name
 					break
 				else
